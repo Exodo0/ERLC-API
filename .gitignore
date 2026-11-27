@@ -1,10 +1,4 @@
-CustomLiveries
 bun.lock
 node_modules
 dist
 *.tgz
-
-test-project
-
-examples/interactive-panel.js
-test-ts.js

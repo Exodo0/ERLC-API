@@ -66,6 +66,12 @@
   "devDependencies": {
     "@biomejs/biome": "2.5.9",
     "@types/node": "^20.19.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
     "typescript": "^6.0.3"
   },
   "scripts": {
@@ -74,10 +80,11 @@
     "lint": "biome check src tests examples scripts",
     "format": "biome format --write src tests examples scripts",
     "prepack": "pnpm run clean && pnpm run build",
-    "test": "pnpm run build && node --test tests/client.test.mjs tests/helpers.test.mjs tests/intellisense.test.mjs",
+    "test": "pnpm run build && node --test tests/client.test.mjs tests/helpers.test.mjs tests/intellisense.test.mjs tests/consumers.test.mjs",
     "typecheck": "tsc -p tsconfig.types-test.json",
     "test:types": "pnpm run typecheck",
-    "check": "pnpm run lint && pnpm run test && pnpm run typecheck && pnpm pack --dry-run"
+    "check": "pnpm run lint && pnpm run test && pnpm run typecheck && pnpm pack --dry-run",
+    "test:next": "pnpm run build && node --test tests/next.test.mjs"
   },
   "repository": {
     "type": "git",

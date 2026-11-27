@@ -1,4 +1,4 @@
-import type { FetchLike } from "./types.js";
+import type { FetchLike } from "./types/client.js";
 
 export const MAP_SIZE_PIXELS = 3_121;
 export const MAPS_ENDPOINT = "https://api.erlc.gg/maps";

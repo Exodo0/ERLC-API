@@ -1,5 +1,5 @@
 import { RateLimitError } from "./errors.js";
-import type { RateLimitInfo } from "./types.js";
+import type { RateLimitInfo } from "./types/client.js";
 
 function numericHeader(headers: Headers, name: string): number | undefined {
   const value = headers.get(name);

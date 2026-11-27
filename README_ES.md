@@ -4,6 +4,8 @@ Cliente moderno y type-safe para la [API de servidores privados de ER:LC](https:
 
 [English](README.md) · [Migración desde v3](docs/MIGRATION.md) · [Arquitectura](docs/ARCHITECTURE.md)
 
+Funciona con JavaScript (`.js` ESM y `.mjs`) y TypeScript (`.ts`), con tipos generados e IntelliSense. Para `.js` en Node, configura `"type": "module"` en tu aplicación. Consulta los ejemplos [JS](examples/basic.js), [MJS](examples/basic.mjs) y [TS](examples/basic.ts). Para Server Components, Route Handlers y Server Actions de Next.js en el runtime Node, sigue la [guía de Next.js](docs/NEXTJS.md) (en inglés).
+
 ## Primeros pasos
 
 ### Instalación

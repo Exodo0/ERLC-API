@@ -26,7 +26,8 @@ This document records the audit that led to the v4 rewrite. The source of truth 
 - `rate-limit.ts` interprets ER:LC headers and coordinates known buckets.
 - `errors.ts` maps HTTP/API failures into stable structured errors.
 - `auth.ts`, `webhooks.ts`, and `maps.ts` are independent subpath exports.
-- `types.ts` models the documented v2 schema and uses generics to infer requested include fields.
+- `types/server.ts` models the documented v2 schema and uses generics to infer requested include fields. `types/client.ts` owns client/transport configuration and metadata; `types/webhooks.ts` owns event types.
+- `types.ts` remains a public compatibility barrel with the same type exports. Internal modules import domain types directly; the root and subpath exports keep their existing contracts.
 
 The package keeps raw ER:LC property casing in returned payloads. Renaming response fields would create a second schema and make raw API debugging harder.
 
@@ -40,7 +41,13 @@ Dual ESM/CJS output was rejected for v4 because it would add a second module gra
 
 `ErlcClientOptions`, `ServerResource`, and `CommandResource` are public named interfaces generated from the TypeScript source. The public constructor is emitted as `constructor(options: ErlcClientOptions)`, so editors can contextually suggest options without a manual type import. JSDoc lives on the source declarations and is preserved in `dist/*.d.ts`.
 
-Each package export has an explicit `types` condition. `typesVersions` mirrors the root, `auth`, `maps`, and `webhooks` declarations for consumers using legacy `moduleResolution` modes that do not understand package export conditions. CI uses the TypeScript language service—the engine behind VS Code IntelliSense—to assert completions in TypeScript, checked JavaScript, and normal JavaScript.
+Each package export has an explicit `types` condition. `typesVersions` mirrors the root, `auth`, `maps`, and `webhooks` declarations for consumers using legacy `moduleResolution` modes that do not understand package export conditions. CI installs the packed artifact and uses the TypeScript language service—the engine behind VS Code IntelliSense—to assert completions in TypeScript, checked JavaScript, and normal JavaScript, including both `.js` ESM and `.mjs`. Separate consumer checks validate runtime imports, inferred response fields, and all public subpaths.
+
+## Web frameworks
+
+Next.js support uses the Node runtime in Server Components, Route Handlers, and Server Actions. Credentials stay in server modules; Client Components consume selected data through application routes. The library does not depend on Next or React at runtime. The `server-only` marker belongs in the consuming application's helper, preserving use from ordinary Node scripts.
+
+CI builds a temporary Next application against the packed artifact, serves a Route Handler against a local API stub, and scans browser assets for test credentials. Framework dependencies are development-only, and the fixture is excluded from publication. See [Next.js integration](NEXTJS.md).
 
 ## API version policy
 

@@ -7,6 +7,8 @@ A modern, type-safe Node.js client for the [ER:LC Private Server API](https://ap
 
 [Versión en español](README_ES.md) · [Migration from v3](docs/MIGRATION.md) · [Architecture](docs/ARCHITECTURE.md)
 
+Works with JavaScript (`.js` ESM and `.mjs`) and TypeScript (`.ts`), with generated types and IntelliSense. For `.js` in Node, set `"type": "module"` in your application. See the [JS](examples/basic.js), [MJS](examples/basic.mjs), and [TS](examples/basic.ts) examples. For Next.js Server Components, Route Handlers, and Server Actions in the Node runtime, follow the [Next.js guide](docs/NEXTJS.md).
+
 ## Getting Started
 
 ### Install

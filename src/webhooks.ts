@@ -1,5 +1,5 @@
 import { createPublicKey, verify } from "node:crypto";
-import type { WebhookEvent } from "./types.js";
+import type { WebhookEvent } from "./types/webhooks.js";
 
 export const EVENT_WEBHOOK_PUBLIC_KEY =
   "MCowBQYDK2VwAyEAjSICb9pp0kHizGQtdG8ySWsDChfGqi+gyFCttigBNOA=";

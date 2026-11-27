@@ -1,14 +1,12 @@
 import { Transport } from "./transport.js";
+import type { ErlcClientOptions, RateLimitInfo, RequestOptions } from "./types/client.js";
 import type {
   CommandResult,
-  ErlcClientOptions,
   FetchServerOptions,
-  RateLimitInfo,
-  RequestOptions,
   ServerBans,
   ServerInclude,
   ServerResponse,
-} from "./types.js";
+} from "./types/server.js";
 
 const INCLUDE_PARAMETERS: Readonly<Record<ServerInclude, string>> = {
   players: "Players",

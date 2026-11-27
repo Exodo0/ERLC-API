@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+import { installPackage } from "./support/package.mjs";
 
 function slash(path) {
   return path.replaceAll("\\", "/");
@@ -41,13 +40,8 @@ function languageService(root, name, sourceWithMarker, options) {
 test("published declarations provide constructor IntelliSense in TS and JS", async (context) => {
   const root = await mkdtemp(join(tmpdir(), "erlc-api-intellisense-"));
   context.after(() => rm(root, { recursive: true, force: true }));
-  const packageRoot = join(root, "node_modules", "erlc-api");
-  await mkdir(packageRoot, { recursive: true });
-  await cp(join(repository, "dist"), join(packageRoot, "dist"), { recursive: true });
-  await writeFile(
-    join(packageRoot, "package.json"),
-    await readFile(join(repository, "package.json")),
-  );
+  await writeFile(join(root, "package.json"), JSON.stringify({ private: true, type: "module" }));
+  await installPackage(root);
 
   const baseOptions = {
     allowJs: true,
@@ -58,6 +52,8 @@ test("published declarations provide constructor IntelliSense in TS and JS", asy
   };
   const cases = [
     ["consumer.ts", "", true],
+    ["consumer-check.js", "// @ts-check\n", true],
+    ["consumer.js", "", false],
     ["consumer-check.mjs", "// @ts-check\n", true],
     ["consumer.mjs", "", false],
   ];
@@ -136,14 +132,17 @@ test("published declarations provide constructor IntelliSense in TS and JS", asy
     ],
   ];
 
-  for (const [name, source, expectedEntries] of methodCases) {
-    const { file, position, service } = languageService(root, name, source, baseOptions);
-    const completions = service.getCompletionsAtPosition(file, position, {});
-    const names = new Set(completions?.entries.map((entry) => entry.name));
-    for (const expected of expectedEntries) {
-      assert(names.has(expected), `${name} should suggest ${expected}`);
+  for (const [caseName, source, expectedEntries] of methodCases) {
+    for (const extension of ["ts", "js", "mjs"]) {
+      const name = caseName.replace(/\.ts$/, `.${extension}`);
+      const { file, position, service } = languageService(root, name, source, baseOptions);
+      const completions = service.getCompletionsAtPosition(file, position, {});
+      const names = new Set(completions?.entries.map((entry) => entry.name));
+      for (const expected of expectedEntries) {
+        assert(names.has(expected), `${name} should suggest ${expected}`);
+      }
+      service.dispose();
     }
-    service.dispose();
   }
 
   const authSource = `import { /*cursor*/ } from "erlc-api/auth";`;
@@ -173,13 +172,8 @@ test("published declarations provide constructor IntelliSense in TS and JS", asy
 test("all public subpaths resolve declarations with modern and legacy resolution", async (context) => {
   const root = await mkdtemp(join(tmpdir(), "erlc-api-resolution-"));
   context.after(() => rm(root, { recursive: true, force: true }));
-  const packageRoot = join(root, "node_modules", "erlc-api");
-  await mkdir(packageRoot, { recursive: true });
-  await cp(join(repository, "dist"), join(packageRoot, "dist"), { recursive: true });
-  await writeFile(
-    join(packageRoot, "package.json"),
-    await readFile(join(repository, "package.json")),
-  );
+  await writeFile(join(root, "package.json"), JSON.stringify({ private: true, type: "module" }));
+  await installPackage(root);
   const containingFile = join(root, "consumer.ts");
   const specifiers = ["erlc-api", "erlc-api/auth", "erlc-api/maps", "erlc-api/webhooks"];
 

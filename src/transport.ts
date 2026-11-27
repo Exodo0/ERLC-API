@@ -1,6 +1,11 @@
 import { ErlcError, errorFromResponse } from "./errors.js";
 import { RateLimitStore, readRateLimit } from "./rate-limit.js";
-import type { ErlcClientOptions, FetchLike, RateLimitInfo, ResponseMetadata } from "./types.js";
+import type {
+  ErlcClientOptions,
+  FetchLike,
+  RateLimitInfo,
+  ResponseMetadata,
+} from "./types/client.js";
 
 interface TransportRequest {
   method: "GET" | "POST";

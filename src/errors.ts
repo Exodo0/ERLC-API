@@ -1,4 +1,4 @@
-import type { RateLimitInfo } from "./types.js";
+import type { RateLimitInfo } from "./types/client.js";
 
 export type ErlcErrorKind =
   | "authentication"
