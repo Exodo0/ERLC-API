@@ -1,0 +1,35 @@
+name: Documentation
+
+on:
+  push:
+    branches: [codex/documentation-site]
+  pull_request:
+    paths:
+      - website/**
+      - src/**
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/docs.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run docs:check
+      - run: DOCS_BASE_PATH=/ERLC-API/ pnpm run docs:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-site
+          path: website/out

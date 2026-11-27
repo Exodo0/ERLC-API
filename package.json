@@ -68,10 +68,12 @@
     "@types/node": "^20.19.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "marked": "18.3.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "shiki": "4.6.0",
     "typescript": "^6.0.3"
   },
   "scripts": {
@@ -84,7 +86,10 @@
     "typecheck": "tsc -p tsconfig.types-test.json",
     "test:types": "pnpm run typecheck",
     "check": "pnpm run lint && pnpm run test && pnpm run typecheck && pnpm pack --dry-run",
-    "test:next": "pnpm run build && node --test tests/next.test.mjs"
+    "test:next": "pnpm run build && node --test tests/next.test.mjs",
+    "docs:build": "pnpm run build && node website/scripts/build.mjs",
+    "docs:dev": "pnpm run docs:build && node website/scripts/serve.mjs",
+    "docs:check": "pnpm run docs:build && node --test website/tests/site.test.mjs"
   },
   "repository": {
     "type": "git",
