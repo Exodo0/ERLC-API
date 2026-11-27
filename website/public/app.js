@@ -17,6 +17,16 @@ function syncNavigation() {
 syncNavigation();
 mobileViewport.addEventListener("change", syncNavigation);
 
+for (const button of document.querySelectorAll(".nav-section-toggle")) {
+  button.addEventListener("click", () => {
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    if (!panel) return;
+    button.setAttribute("aria-expanded", String(!expanded));
+    panel.hidden = expanded;
+  });
+}
+
 function loadIndex() {
   if (!indexPromise) {
     indexPromise = fetch(`${base}search-index.json`)

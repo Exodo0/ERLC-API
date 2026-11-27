@@ -7,12 +7,13 @@ const icons = {
   terminal: '<path d="m5 7 4 5-4 5m8 0h6"/>',
   layers: '<path d="m12 3 10 6-10 6L2 9zm-9 11 9 6 9-6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
 };
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 
 function shell({ title, description, href, escapeHtml, base, content, landing = false }) {
-  return `<!doctype html><html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#0b0e14"><title>${escapeHtml(title)} · erlc-api</title><link rel="icon" href="${href("/assets/favicon.svg")}" type="image/svg+xml"><link rel="stylesheet" href="${href("/assets/styles.css")}"><script src="${href("/assets/theme.js")}"></script><script type="module" src="${href("/assets/app.js")}"></script></head><body class="${landing ? "landing" : "docs"}" data-base="${base}"><a class="skip-link" href="#main-content">Ir al contenido</a>
+  return `<!doctype html><html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#22282f"><title>${escapeHtml(title)} · erlc-api</title><link rel="icon" href="${href("/assets/favicon.svg")}" type="image/svg+xml"><link rel="stylesheet" href="${href("/assets/styles.css")}"><script src="${href("/assets/theme.js")}"></script><script type="module" src="${href("/assets/app.js")}"></script></head><body class="${landing ? "landing" : "docs"}" data-base="${base}"><a class="skip-link" href="#main-content">Ir al contenido</a>
   <header class="header"><div class="header-inner"><a class="brand" href="${href("/")}" aria-label="erlc-api, inicio"><span class="brand-icon">e<span>.</span></span><span>erlc<span class="muted">-api</span></span></a><span class="brand-divider"></span><span class="header-label">Documentación</span><nav class="top-nav" aria-label="Navegación principal"><a href="${href("/docs/guides/getting-started/")}" ${!landing ? 'class="selected"' : ""}>Guías</a><a href="${href("/docs/reference/overview/")}">API</a></nav><div class="header-actions"><button class="search-trigger" type="button" aria-label="Buscar documentación">${icon("search")}<span>Buscar documentación…</span><kbd>Ctrl K</kbd></button><a class="icon-button github-link" href="https://github.com/Exodo0/ERLC-API" aria-label="Repositorio en GitHub">${icon("github")}</a><button class="icon-button theme-toggle" type="button" aria-label="Cambiar tema">${icon("sun")}</button><button class="icon-button mobile-menu" type="button" aria-label="Abrir navegación" aria-expanded="false" aria-controls="sidebar">${icon("menu")}</button></div></div></header>
   ${content}
   <dialog class="search-dialog" aria-labelledby="search-title"><div class="search-top">${icon("search")}<label class="sr-only" id="search-title" for="search-input">Buscar en la documentación</label><input id="search-input" type="search" autocomplete="off" placeholder="Busca un tema, método u opción…"><button type="button" class="search-close" aria-label="Cerrar búsqueda">Esc</button></div><div class="search-status" role="status">Escribe para buscar en las guías y la API.</div><div class="search-results"></div><div class="search-help">Búsqueda local · sin servicios externos</div></dialog>
@@ -20,12 +21,25 @@ function shell({ title, description, href, escapeHtml, base, content, landing = 
 }
 
 export function layout(context) {
-  const { page, groups, href, escapeHtml, version, headings, html, previous, next, editPath } =
-    context;
-  const sidebar = groups
+  const {
+    page,
+    sidebarSections,
+    href,
+    escapeHtml,
+    version,
+    headings,
+    html,
+    previous,
+    next,
+    editPath,
+  } = context;
+  const sidebar = sidebarSections
     .map(
-      (group) =>
-        `<section class="nav-group"><h2>${group.title}</h2>${group.items.map(([slug, title]) => `<a href="${href(`/docs/${slug}/`)}"${slug === page.slug ? ' aria-current="page"' : ""}>${escapeHtml(title)}</a>`).join("")}</section>`,
+      (section) => {
+        const active = section.items.some(([slug]) => slug === page.slug);
+        const panelId = `nav-${section.id}`;
+        return `<section class="nav-group" data-active="${active}"><h2><button class="nav-section-toggle" type="button" aria-expanded="true" aria-controls="${panelId}"><span>${escapeHtml(section.title)}</span>${icon("chevron")}</button></h2><div class="nav-items" id="${panelId}">${section.items.map(([slug, title]) => `<a href="${href(`/docs/${slug}/`)}"${slug === page.slug ? ' aria-current="page"' : ""}>${escapeHtml(title)}</a>`).join("")}</div></section>`;
+      },
     )
     .join("");
   const toc = headings.length
@@ -35,7 +49,7 @@ export function layout(context) {
     target
       ? `<a href="${href(`/docs/${target.slug}/`)}"><span>${label}</span><strong>${escapeHtml(target.title)}</strong></a>`
       : "<span></span>";
-  const content = `<div class="docs-layout"><aside class="sidebar" id="sidebar" aria-label="Documentación"><div class="sidebar-heading">${icon("book")}<span>Documentación</span><span class="version">v${version}</span></div>${sidebar}<a class="sidebar-official" href="https://apidocs.erlc.gg/">Documentación oficial de ER:LC</a></aside><main id="main-content" class="article-wrap"><div class="breadcrumb"><a href="${href("/docs/guides/getting-started/")}">Docs</a><span>/</span><span>${escapeHtml(page.group)}</span></div><div class="article-heading"><span class="eyebrow">${page.slug?.startsWith("reference/") ? "REFERENCIA" : "GUÍA"}</span><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></div><article class="prose">${html}</article>${editPath ? `<div class="article-meta"><a href="https://github.com/Exodo0/ERLC-API/edit/codex/documentation-site/${editPath}">Editar esta página</a><span>erlc-api v${version}</span></div>` : ""}<nav class="page-pagination" aria-label="Páginas de la guía">${footerLink(previous, "Anterior")}${footerLink(next, "Siguiente")}</nav><footer class="docs-footer">erlc-api · MIT · Proyecto de la comunidad, independiente de ER:LC.</footer></main>${toc}</div>`;
+  const content = `<div class="docs-layout"><aside class="sidebar" id="sidebar" aria-label="Documentación"><div class="sidebar-heading">${icon("book")}<span>Documentación</span><span class="version">v${version}</span></div><nav class="sidebar-nav" aria-label="Navegación de documentación">${sidebar}</nav><a class="sidebar-official" href="https://apidocs.erlc.gg/">Documentación oficial de ER:LC</a></aside><main id="main-content" class="article-wrap"><div class="breadcrumb"><a href="${href("/docs/guides/getting-started/")}">Docs</a><span>/</span><span>${page.slug?.startsWith("reference/") ? "Referencia de API" : "Guías"}</span></div><div class="article-heading"><span class="eyebrow">${page.slug?.startsWith("reference/") ? "REFERENCIA" : "GUÍA"}</span><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></div><article class="prose">${html}</article>${editPath ? `<div class="article-meta"><a href="https://github.com/Exodo0/ERLC-API/edit/codex/documentation-site/${editPath}">Editar esta página</a><span>erlc-api v${version}</span></div>` : ""}<nav class="page-pagination" aria-label="Páginas de la guía">${footerLink(previous, "Anterior")}${footerLink(next, "Siguiente")}</nav><footer class="docs-footer">erlc-api · MIT · Proyecto de la comunidad, independiente de ER:LC.</footer></main>${toc}</div>`;
   return shell({ ...context, title: page.title, description: page.description, content });
 }
 

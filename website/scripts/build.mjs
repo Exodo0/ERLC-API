@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 import ts from "typescript";
-import { groups, pages } from "../navigation.mjs";
+import { pages, sidebarSections } from "../navigation.mjs";
 import { home, layout } from "./layout.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -148,7 +148,7 @@ function render(markdown) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(resolve(root, "website/public"), resolve(output, "assets"), { recursive: true });
-const context = { version, groups, pages, href, escapeHtml, base };
+const context = { version, pages, sidebarSections, href, escapeHtml, base };
 const search = [];
 for (const [index, page] of pages.entries()) {
   const markdown =

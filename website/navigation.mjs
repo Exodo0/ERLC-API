@@ -104,6 +104,30 @@ export const groups = [
   },
 ];
 
+const guideGroups = groups.filter((group) =>
+  group.items.some(([slug]) => slug.startsWith("guides/")),
+);
+const referenceGroups = groups.filter((group) =>
+  group.items.some(([slug]) => slug.startsWith("reference/")),
+);
+
+export const sidebarSections = [
+  {
+    id: "guides",
+    title: "Guías",
+    items: guideGroups.flatMap((group) =>
+      group.items.filter(([slug]) => slug.startsWith("guides/")),
+    ),
+  },
+  {
+    id: "api-reference",
+    title: "Referencia de API",
+    items: referenceGroups.flatMap((group) =>
+      group.items.filter(([slug]) => slug.startsWith("reference/")),
+    ),
+  },
+];
+
 export const pages = groups.flatMap((group) =>
   group.items.map(([slug, title, description]) => ({
     slug,
